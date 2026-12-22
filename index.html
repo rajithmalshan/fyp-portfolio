@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intelligent Greenhouse Monitoring System | FYP Semester 2</title>
+<meta name="claude:search" content="Final year project portfolio, semester 2, for an intelligent greenhouse monitoring system that grows mushrooms automatically. The top is a working picture of a mushroom house at night: visitors raise the CO2 or dry the air and watch LoRa, the server, the LED light link, the fan and the mister respond. Below are the five steps, the reasons, a weekly progress bed where a mushroom grows for each week, results and the team. A small mushroom slowly grows on a branch at the side. Forest green, moss, bark and natural oyster-mushroom browns.">
+<meta name="description" content="Final year project portfolio, Semester 2: an automated mushroom growing room using LoRa, visible light communication and a camera with machine learning. University of Peradeniya.">
+<meta property="og:title" content="Intelligent Greenhouse Monitoring System">
+<meta property="og:description" content="A mushroom house that looks after itself. Final year project, University of Peradeniya.">
+<!-- After hosting, put your full site address in front of images/social.png -->
+<meta property="og:image" content="images/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#22392b">
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- ================= TOP MENU ================= -->
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="#main">Rajith Malshan <small>Final year project</small></a>
+    <nav class="menu" aria-label="Sections">
+      <a href="#loop">How it works</a>
+      <a href="#why">Why</a>
+      <a href="#design" data-needs="design">Design</a>
+      <a href="#progress">Progress</a>
+      <a href="#photos" data-needs="photos">Photos</a>
+      <a href="#results">Results</a>
+      <a href="#team">Team</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ================= HERO: the working mushroom house =================
+     Drawn and animated by js/scene.js -->
+<section class="hero">
+  <div class="wrap hero-head">
+    <div class="title">
+      <h1>Intelligent Greenhouse Monitoring System <span>based on IoT and Machine Learning</span></h1>
+      <!-- small mushroom that slowly grows at the side (js/draw.js) -->
+      <svg class="side-shroom" viewBox="0 0 240 212" aria-hidden="true">
+        <path d="M240,170 C205,166 178,176 146,173 C108,170 82,184 34,180 C28,184 30,189 40,190 C84,196 110,196 142,199 C180,203 208,200 240,208Z" fill="#7a5c3d"/>
+        <path d="M240,182 C200,178 176,188 140,184 M232,195 C200,191 170,197 128,192 M110,184 C90,186 74,188 56,187" fill="none" stroke="#5a422b" stroke-width="3" stroke-linecap="round"/>
+        <path d="M240,167 C222,160 214,170 200,167 C190,164 184,172 172,173 C190,180 214,176 240,180Z" fill="#7d9457"/>
+        <path d="M112,175 C102,172 96,178 84,180 C94,184 106,183 114,180Z" fill="#7d9457"/>
+        <g id="grower"></g>
+      </svg>
+    </div>
+    <div class="hero-row">
+      <p>A mushroom house that looks after itself. Sensors report the air by LoRa radio, a camera sends photos, a server counts the mushrooms and decides, and the room's own LED light switches the fan and the mister.</p>
+      <div class="actions">
+        <a class="btn gold" href="#progress">See weekly progress</a>
+        <a class="btn ghost" href="https://sites.google.com/eng.pdn.ac.lk/e21103-fyp/home" target="_blank" rel="noopener">Semester 1 site</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="scene">
+    <svg id="scene" viewBox="0 0 1440 470" role="img" aria-label="Cutaway of a mushroom house. Sensors send readings by LoRa radio to a receiver far away. The camera sends photos to the server by Wi-Fi. The server sends a command back, and the LED light carries it to the fan and the mister."></svg>
+    <div class="server" id="server">
+      <p class="server-name">Server <span id="stepno">Step 1 of 5</span></p>
+      <p class="server-step" id="stepname">Sensors read the air</p>
+      <dl>
+        <div><dt>CO₂</dt><dd id="v-co2">Waiting</dd></div>
+        <div><dt>Humidity</dt><dd id="v-rh">Waiting</dd></div>
+        <div><dt>Mushrooms</dt><dd id="v-n">Waiting</dd></div>
+      </dl>
+      <p class="decision" id="decision">Waiting for readings</p>
+    </div>
+  </div>
+
+  <div class="ground">
+    <div class="wrap controls">
+      <p><b>Try it.</b> Change the air and watch the room fix itself.</p>
+      <div class="actions">
+        <button type="button" class="btn gold" id="do-co2">Let CO₂ rise</button>
+        <button type="button" class="btn gold" id="do-dry">Dry the air</button>
+        <button type="button" class="btn ghost" id="pause">Pause</button>
+      </div>
+      <small>Example values, for this demo only.</small>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HOW IT WORKS ================= -->
+<section id="loop" class="moss">
+  <div class="wrap">
+    <h2>Five steps, repeated day and night</h2>
+    <ol class="steps">
+      <li>
+        <svg data-art="sense" viewBox="0 0 220 150" aria-hidden="true"></svg>
+        <h3>Sense</h3>
+        <p>An ESP32 node in the mushroom house reads temperature and humidity from a DHT22 and carbon dioxide from an MH-Z19C.</p>
+      </li>
+      <li>
+        <svg data-art="send" viewBox="0 0 220 150" aria-hidden="true"></svg>
+        <h3>Send by LoRa</h3>
+        <p>The readings travel by LoRa radio to a receiver far from the house. LoRa reaches much further than Wi-Fi and gets through the wet room.</p>
+      </li>
+      <li>
+        <svg data-art="count" viewBox="0 0 220 150" aria-hidden="true"></svg>
+        <h3>Count and track</h3>
+        <p>A camera photographs the bags and sends the pictures to the server. A YOLOv5 model counts the mushrooms and sorts them into pinning, growing and ready to harvest.</p>
+      </li>
+      <li>
+        <svg data-art="decide" viewBox="0 0 220 150" aria-hidden="true"></svg>
+        <h3>Decide</h3>
+        <p>The server puts the readings and the camera results together and decides what the room needs, such as more air or more moisture.</p>
+      </li>
+      <li>
+        <svg data-art="control" viewBox="0 0 220 150" aria-hidden="true"></svg>
+        <h3>Control</h3>
+        <p>The command goes back to the house, where the LED light carries it to the fan and mister. They switch on or off with no control wires.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ================= WHY ================= -->
+<section id="why">
+  <div class="wrap why">
+    <div>
+      <h2>Why a mushroom room is hard to automate</h2>
+      <p>Most Sri Lankan mushroom farms are small sheds where staff check the climate four or five times a day and react late. Oyster mushrooms need steady air, and too much carbon dioxide lowers the yield.</p>
+      <p>The room itself works against electronics. At 90% humidity, Wi-Fi fades through wet sawdust bags, and control cables to pumps and fans corrode.</p>
+      <p class="answer">So this system uses LoRa for readings and light for commands. Wi-Fi is kept only for photos, which are too large for LoRa.</p>
+    </div>
+    <table>
+      <thead><tr><th scope="col">Problem in the room</th><th scope="col">What we do about it</th></tr></thead>
+      <tbody>
+        <tr><td>Fans on timers lower the room pressure and pull insects in</td><td>Fans switch from sensor readings instead</td></tr>
+        <tr><td>Bags near the AC dry out first, so one sensor is not enough</td><td>The room gets several sensor nodes</td></tr>
+        <tr><td>Staff cannot feel carbon dioxide</td><td>The MH-Z19C measures it all the time</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ================= DESIGN =================
+     The parts and circuits come from data/system.js -->
+<section id="design" class="moss" hidden>
+  <div class="wrap">
+    <h2>How the system is built</h2>
+    <div id="architecture"></div>
+    <div id="parts"></div>
+    <h2 class="second" id="boards-title">Circuits</h2>
+    <div class="boards" id="boards"></div>
+  </div>
+</section>
+
+<!-- ================= SEMESTER 1 LINK ================= -->
+<section class="past" aria-label="Semester 1">
+  <div class="wrap past-row">
+    <p>Semester 1 covered the farm visit, the circuit designs and the first light-link tests.</p>
+    <a class="btn dark" href="https://sites.google.com/eng.pdn.ac.lk/e21103-fyp/home" target="_blank" rel="noopener">Open the Semester 1 site</a>
+  </div>
+</section>
+
+<!-- ================= WEEKLY PROGRESS =================
+     The weeks come from data/content.js. You do not need to edit this part. -->
+<section id="progress">
+  <div class="wrap">
+    <h2>This semester, week by week</h2>
+    <p class="intro" id="progress-note">A mushroom grows for every week we finish. Choose one to read what we did.</p>
+    <div class="bed" id="bed"></div>
+    <ol class="weeks" id="weeks"></ol>
+  </div>
+</section>
+
+<!-- ================= PHOTOS =================
+     Hidden until data/content.js has at least one photo. -->
+<section id="photos" class="moss" hidden>
+  <div class="wrap">
+    <h2>Boards, setups and the growing room</h2>
+    <div class="photos" id="photo-grid"></div>
+  </div>
+</section>
+
+<!-- ================= RESULTS =================
+     The tests and the demo video come from data/content.js. -->
+<section id="results" class="results">
+  <div class="wrap">
+    <h2>What we are testing</h2>
+    <div id="result-list"></div>
+    <div class="demo" id="demo" hidden></div>
+  </div>
+</section>
+
+<!-- ================= TEAM ================= -->
+<section id="team" class="team">
+  <div class="wrap">
+    <h2>Team and supervisors</h2>
+    <p class="about"><b>About me.</b> I am Rajith Malshan, an Electrical and Electronic Engineering undergraduate at the University of Peradeniya. I work on embedded systems, control automation and telecommunications.</p>
+    <div class="people">
+      <div>
+        <h3>Team</h3>
+        <ul>
+          <li><b>Disanayaka A.M.R.M. (Rajith Malshan)</b><span>E/21/103</span><span><a href="mailto:e21103@eng.pdn.ac.lk">e21103@eng.pdn.ac.lk</a></span><span><a href="https://www.linkedin.com/in/malshan-disanayaka-302431329" target="_blank" rel="noopener">LinkedIn</a></span></li>
+          <li><b>Delai A.M.R.A.N.</b><span>E/21/081</span><span><a href="mailto:e21081@eng.pdn.ac.lk">e21081@eng.pdn.ac.lk</a></span></li>
+          <li><b>Lakshani M.B.N.W.</b><span>E/21/234</span><span><a href="mailto:e21234@eng.pdn.ac.lk">e21234@eng.pdn.ac.lk</a></span></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Supervisors</h3>
+        <ul>
+          <li><b>Dr. Himal Suraweera</b><span>Main supervisor</span><span>Electrical and Electronic Engineering</span><span><a href="mailto:himal@eng.pdn.ac.lk">himal@eng.pdn.ac.lk</a></span></li>
+          <li><b>Prof. Maheshi B. Dissanayake</b><span>Co-supervisor</span><span>Electrical and Electronic Engineering</span><span><a href="mailto:maheshi@ee.pdn.ac.lk">maheshi@ee.pdn.ac.lk</a></span></li>
+          <li><b>Dr. S.H.N.P. de Silva</b><span>Co-supervisor</span><span>Crop Science, Faculty of Agriculture</span><span><a href="mailto:sssnuwanp@agri.pdn.ac.lk">sssnuwanp@agri.pdn.ac.lk</a></span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <svg id="patch" class="patch" viewBox="0 0 1440 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+</section>
+</main>
+
+<!-- One week, on its own page. Filled in by js/main.js -->
+<article id="reader" tabindex="-1" hidden></article>
+
+<footer class="foot">
+  <p class="wrap">Final year project, Department of Electrical and Electronic Engineering, University of Peradeniya, Sri Lanka.</p>
+</footer>
+
+<!-- Picture viewer -->
+<dialog id="viewer">
+  <button type="button" class="btn dark" id="close">Close</button>
+  <div id="viewer-body"></div>
+</dialog>
+
+<script src="data/content.js"></script>
+<script src="data/system.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
